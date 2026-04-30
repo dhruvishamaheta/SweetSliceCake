@@ -1,0 +1,95 @@
+@model AdminTaxonomyViewModel
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<div class="glass-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-8">
+            <label class="form-label">Search categories</label>
+            <input class="form-control" name="search" value="@Model.Search" placeholder="Category name" />
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button class="btn btn-gold w-100" type="submit">Search</button>
+            <a asp-action="Categories" class="btn btn-outline-cream w-100">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="glass-panel admin-table-wrap">
+    <div class="admin-module-header">
+        <h5 class="mb-0">Cake Categories</h5>
+        <button class="btn btn-sm btn-gold" data-bs-toggle="modal" data-bs-target="#categoryModal" data-category-id="0" data-category-name="">Add Category</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-dark admin-table">
+            <thead><tr><th>Name</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td class="text-nowrap">
+                            <button class="btn btn-sm btn-outline-cream" data-bs-toggle="modal" data-bs-target="#categoryModal" data-category-id="@item.Id" data-category-name="@item.Name">Edit</button>
+                            <form asp-action="DeleteCategory" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button class="btn btn-sm btn-danger" type="submit" onclick="return confirm('Delete category?');">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <ul class="pagination pagination-choco admin-pagination justify-content-end">
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Categories" asp-route-page="@p" asp-route-search="@Model.Search">@p</a>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Category</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="categoryForm" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="categoryId" />
+                    <label class="form-label">Category Name</label>
+                    <input class="form-control" name="name" id="categoryName" required />
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-cream" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-gold" type="submit" form="categoryForm">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const categoryModal = document.getElementById("categoryModal");
+        categoryModal?.addEventListener("show.bs.modal", event => {
+            const button = event.relatedTarget;
+            if (!button) return;
+            const id = button.getAttribute("data-category-id") || "0";
+            const form = document.getElementById("categoryForm");
+            document.getElementById("categoryId").value = id;
+            document.getElementById("categoryName").value = button.getAttribute("data-category-name") || "";
+            form.action = id === "0" ? "@Url.Action("AddCategory")" : "@Url.Action("UpdateCategory")";
+        });
+    </script>
+}

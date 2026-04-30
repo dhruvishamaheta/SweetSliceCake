@@ -1,0 +1,75 @@
+@model AdminSettingsViewModel
+@{
+    ViewData["Title"] = "Admin Settings";
+}
+
+<section class="admin-settings-shell fade-in-up">
+    <div class="glass-panel admin-profile-hero">
+        <div class="admin-profile-avatar-wrap">
+            <img src="@(string.IsNullOrWhiteSpace(Model.ProfileImageUrl) ? "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=400&q=80" : Model.ProfileImageUrl)"
+                 alt="Admin Profile"
+                 class="admin-profile-avatar" />
+        </div>
+        <div>
+            <h3 class="mb-1">Admin Profile Settings</h3>
+            <p class="mb-0">Update your account details, profile image, and password for secure access.</p>
+        </div>
+    </div>
+
+    <div class="glass-panel">
+        <form asp-action="Settings" method="post" class="row g-3">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Address" class="form-label"></label>
+                <input asp-for="Address" class="form-control" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="ProfileImageUrl" class="form-label">Profile Image URL</label>
+                <input asp-for="ProfileImageUrl" class="form-control" placeholder="https://..." />
+                <span asp-validation-for="ProfileImageUrl" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="NewPassword" class="form-label">New Password</label>
+                <input asp-for="NewPassword" type="password" class="form-control" placeholder="Leave empty to keep current password" />
+                <span asp-validation-for="NewPassword" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ConfirmNewPassword" class="form-label">Confirm Password</label>
+                <input asp-for="ConfirmNewPassword" type="password" class="form-control" placeholder="Re-enter new password" />
+                <span asp-validation-for="ConfirmNewPassword" class="text-danger"></span>
+            </div>
+
+            <div class="col-12 d-flex justify-content-end">
+                <button class="btn btn-gold admin-save-btn" type="submit">Save Settings</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

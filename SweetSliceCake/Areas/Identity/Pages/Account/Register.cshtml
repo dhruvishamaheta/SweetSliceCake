@@ -1,0 +1,167 @@
+@page
+@model SweetSliceCake.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<!-- Floating cake particles -->
+<div class="auth-particles" aria-hidden="true">
+    <span>🧁</span><span>🎂</span><span>🍰</span><span>🍫</span>
+    <span>✨</span><span>🧁</span><span>🎂</span><span>🍰</span>
+</div>
+
+<div class="auth-wrap-v2 fade-in-up auth-register">
+
+    <!-- Left showcase pane -->
+    <div class="auth-showcase-v2">
+        <div class="auth-showcase-img"
+             style="background-image:url('https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=1200&q=80')">
+        </div>
+        <div class="auth-showcase-content">
+            <div class="auth-brand-logo">🧁</div>
+            <h2 class="auth-showcase-title">Join SweetSliceCake</h2>
+            <p class="auth-showcase-sub">Create your account and unlock a world of handcrafted desserts delivered to your door.</p>
+            <div class="auth-features">
+                <div class="auth-feature-item"><span class="af-icon">🎂</span><span>Order from 50+ cake varieties</span></div>
+                <div class="auth-feature-item"><span class="af-icon">🚚</span><span>Free delivery on first order</span></div>
+                <div class="auth-feature-item"><span class="af-icon">⭐</span><span>Earn loyalty points every purchase</span></div>
+            </div>
+            <div class="auth-preview-images">
+                <img src="https://images.unsplash.com/photo-1571115177098-24ec42ed204d?auto=format&fit=crop&w=120&h=120&q=80" alt="Cake 1" class="auth-preview-img" />
+                <img src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?auto=format&fit=crop&w=120&h=120&q=80" alt="Cake 2" class="auth-preview-img" />
+                <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=120&h=120&q=80" alt="Cake 3" class="auth-preview-img" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Right form pane -->
+    <div class="auth-form-v2">
+        <div class="auth-form-inner">
+
+            <div class="auth-form-header">
+                <div class="auth-avatar-ring">🧁</div>
+                <h1 class="auth-form-title">Create Account</h1>
+                <p class="auth-form-sub">Start your sweet journey today. It's free.</p>
+            </div>
+
+            <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="auth-form-body">
+                <div asp-validation-summary="ModelOnly" class="auth-alert" role="alert"></div>
+
+                <div class="auth-field">
+                    <label asp-for="Input.FullName" class="auth-label">
+                        <span class="auth-label-icon">👤</span> Full Name
+                    </label>
+                    <div class="auth-input-wrap">
+                        <input asp-for="Input.FullName" class="auth-input" placeholder="Jane Doe" autocomplete="name" aria-required="true" />
+                        <span class="auth-input-glow"></span>
+                    </div>
+                    <span asp-validation-for="Input.FullName" class="auth-validation"></span>
+                </div>
+
+                <div class="auth-field">
+                    <label asp-for="Input.Email" class="auth-label">
+                        <span class="auth-label-icon">✉️</span> Email Address
+                    </label>
+                    <div class="auth-input-wrap">
+                        <input asp-for="Input.Email" class="auth-input" placeholder="you@example.com" autocomplete="username" aria-required="true" />
+                        <span class="auth-input-glow"></span>
+                    </div>
+                    <span asp-validation-for="Input.Email" class="auth-validation"></span>
+                </div>
+
+                <div class="auth-field">
+                    <label asp-for="Input.Password" class="auth-label">
+                        <span class="auth-label-icon">🔒</span> Password
+                    </label>
+                    <div class="auth-input-wrap">
+                        <input asp-for="Input.Password" class="auth-input" placeholder="Min. 6 characters"
+                               autocomplete="new-password" aria-required="true" id="regPassword" />
+                        <button type="button" class="auth-pw-toggle" onclick="togglePw('regPassword',this)" aria-label="Toggle password">👁️</button>
+                        <span class="auth-input-glow"></span>
+                    </div>
+                    <span asp-validation-for="Input.Password" class="auth-validation"></span>
+                    <div class="pw-strength-bar" id="pwStrengthBar"><div class="pw-strength-fill" id="pwStrengthFill"></div></div>
+                    <span class="pw-strength-label" id="pwStrengthLabel"></span>
+                </div>
+
+                <div class="auth-field">
+                    <label asp-for="Input.ConfirmPassword" class="auth-label">
+                        <span class="auth-label-icon">🔐</span> Confirm Password
+                    </label>
+                    <div class="auth-input-wrap">
+                        <input asp-for="Input.ConfirmPassword" class="auth-input" placeholder="Repeat your password"
+                               autocomplete="new-password" aria-required="true" id="regConfirmPassword" />
+                        <button type="button" class="auth-pw-toggle" onclick="togglePw('regConfirmPassword',this)" aria-label="Toggle confirm password">👁️</button>
+                        <span class="auth-input-glow"></span>
+                    </div>
+                    <span asp-validation-for="Input.ConfirmPassword" class="auth-validation"></span>
+                </div>
+
+                <button id="register-submit" type="submit" class="btn-auth-primary btn-auth-register">
+                    <span>Create My Account</span>
+                    <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+            </form>
+
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <div class="auth-divider-text"><span>or sign up with</span></div>
+                <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="d-grid gap-2">
+                    @foreach (var provider in Model.ExternalLogins!)
+                    {
+                        <button type="submit" class="btn-auth-social" name="provider" value="@provider.Name">
+                            Continue with @provider.DisplayName
+                        </button>
+                    }
+                </form>
+            }
+
+            <p class="auth-switch-link">
+                Already have an account?
+                <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="auth-link-gold fw-bold">Sign in →</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function togglePw(id, btn) {
+            var inp = document.getElementById(id);
+            if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+            else { inp.type = 'password'; btn.textContent = '👁️'; }
+        }
+
+        // Password strength meter
+        var passwordInput = document.getElementById('regPassword');
+        if (passwordInput) {
+            passwordInput.addEventListener('input', function () {
+            var pw = this.value;
+            var fill = document.getElementById('pwStrengthFill');
+            var label = document.getElementById('pwStrengthLabel');
+            if (!fill || !label) {
+                return;
+            }
+            var score = 0;
+            if (pw.length >= 6) score++;
+            if (pw.length >= 10) score++;
+            if (/[A-Z]/.test(pw)) score++;
+            if (/[0-9]/.test(pw)) score++;
+            if (/[^A-Za-z0-9]/.test(pw)) score++;
+            var levels = [
+                { pct: '0%', color: 'transparent', text: '' },
+                { pct: '20%', color: '#e74c3c', text: 'Very weak' },
+                { pct: '40%', color: '#e67e22', text: 'Weak' },
+                { pct: '60%', color: '#f1c40f', text: 'Fair' },
+                { pct: '80%', color: '#2ecc71', text: 'Strong' },
+                { pct: '100%', color: '#27ae60', text: 'Very strong' }
+            ];
+            fill.style.width = levels[score].pct;
+            fill.style.background = levels[score].color;
+            label.textContent = levels[score].text;
+            label.style.color = levels[score].color;
+            });
+        }
+    </script>
+}

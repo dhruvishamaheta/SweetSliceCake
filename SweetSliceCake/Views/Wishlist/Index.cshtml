@@ -1,0 +1,47 @@
+@model IEnumerable<WishlistItem>
+@{
+    ViewData["Title"] = "Wishlist";
+}
+
+<section class="inner-hero fade-in-up">
+    <h1>Your Wishlist</h1>
+    <p>Save favorite cakes and move them to cart when you are ready.</p>
+</section>
+
+@if (!Model.Any())
+{
+    <div class="glass-panel">No wishlist items yet. <a asp-controller="Shop" asp-action="Index">Explore the shop</a>.</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="cake-card h-100 wishlist-item-card">
+                    <img src="@item.Cake?.ImageUrl" alt="@item.Cake?.Name" class="card-img-top" />
+                    <div class="card-body">
+                        <h6>@item.Cake?.Name</h6>
+                        <p>@item.Cake?.FlavorCategory?.Name | @item.Cake?.TypeCategory?.Name</p>
+                        <strong>Rs. @item.Cake?.Price</strong>
+                        <div class="d-flex gap-2 mt-3">
+                            <form asp-controller="Cart" asp-action="MoveFromWishlist" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="wishlistId" value="@item.Id" />
+                                <button class="btn btn-gold btn-sm" type="submit">Move to Cart</button>
+                            </form>
+                            <form asp-action="Remove"
+                                  method="post"
+                                  class="js-wishlist-remove-form"
+                                  data-ajax-url="@Url.Action("RemoveAjax", "Wishlist")">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button class="btn btn-outline-cream btn-sm" type="submit">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

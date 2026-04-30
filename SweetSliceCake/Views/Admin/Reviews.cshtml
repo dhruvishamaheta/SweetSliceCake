@@ -1,0 +1,123 @@
+@model AdminReviewsViewModel
+@{
+    ViewData["Title"] = "Review Moderation";
+}
+
+<div class="glass-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-7">
+            <label class="form-label">Search reviews</label>
+            <input class="form-control" name="search" value="@Model.Search" placeholder="Comment, cake, customer" />
+        </div>
+        <div class="col-md-2">
+            <div class="form-check mt-4 pt-2">
+                <input class="form-check-input" type="checkbox" id="pendingOnly" name="pendingOnly" value="true" checked="@(Model.PendingOnly ? "checked" : null)" />
+                <label class="form-check-label" for="pendingOnly">Pending only</label>
+            </div>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-gold w-100" type="submit">Apply</button>
+            <a asp-action="Reviews" class="btn btn-outline-cream w-100">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="glass-panel admin-table-wrap table-responsive">
+    <table class="table admin-table align-middle">
+        <thead>
+            <tr>
+                <th>Cake</th>
+                <th>Customer</th>
+                <th>Rating</th>
+                <th>Comment</th>
+                <th>Submitted</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Reviews.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted">No reviews found.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var review in Model.Reviews)
+                {
+                    <tr>
+                        <td>
+                            <strong>@review.CakeName</strong>
+                            <div class="small text-muted">Cake ID: @review.CakeId</div>
+                        </td>
+                        <td>
+                            <div>@review.UserName</div>
+                            <div class="small text-muted">@review.UserEmail</div>
+                        </td>
+                        <td>
+                            <span class="admin-review-stars">
+                                @for (var i = 1; i <= 5; i++)
+                                {
+                                    if (i <= review.Rating)
+                                    {
+                                        <i class="bi bi-star-fill"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-star"></i>
+                                    }
+                                }
+                            </span>
+                        </td>
+                        <td>@review.Comment</td>
+                        <td>@review.CreatedAt.ToLocalTime().ToString("dd MMM yyyy hh:mm tt")</td>
+                        <td>
+                            @if (review.IsApproved)
+                            {
+                                <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">Approved</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Pending</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2 justify-content-end">
+                                @if (!review.IsApproved)
+                                {
+                                    <form asp-action="ApproveReview" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="reviewId" value="@review.ReviewId" />
+                                        <button type="submit" class="btn btn-sm btn-gold">Approve</button>
+                                    </form>
+                                }
+                                <form asp-action="DeleteReview" method="post" onsubmit="return confirm('Delete this review permanently?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="reviewId" value="@review.ReviewId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    @if (Model.TotalPages > 1)
+    {
+        <ul class="pagination pagination-choco admin-pagination justify-content-end">
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Reviews"
+                       asp-route-page="@p"
+                       asp-route-search="@Model.Search"
+                       asp-route-pendingOnly="@Model.PendingOnly">@p</a>
+                </li>
+            }
+        </ul>
+    }
+</div>

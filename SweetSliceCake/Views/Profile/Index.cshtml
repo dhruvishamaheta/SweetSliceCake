@@ -1,0 +1,355 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Profile";
+    var deliveredOrders = Model.Orders.Count(o => o.Status == "Delivered");
+    var totalSpent = Model.Orders.Sum(o => o.Total);
+    var initial = string.IsNullOrWhiteSpace(Model.FullName) ? "U" : Model.FullName.Trim().Substring(0, 1).ToUpperInvariant();
+}
+
+@if (TempData["ProfileMessage"] is not null)
+{
+    <div class="alert alert-success">@TempData["ProfileMessage"]</div>
+}
+
+<div class="profile-modern-page">
+    <section class="profile-modern-head text-center fade-in-up">
+        <h1>My Profile</h1>
+        <p>Manage your account and view order history</p>
+    </section>
+
+    <ul class="nav nav-pills profile-modern-tabs fade-in-up" id="profileTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="profile-info-tab" data-bs-toggle="pill" data-bs-target="#profile-info-pane" type="button" role="tab" aria-controls="profile-info-pane" aria-selected="true">Profile Info</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="order-history-tab" data-bs-toggle="pill" data-bs-target="#order-history-pane" type="button" role="tab" aria-controls="order-history-pane" aria-selected="false">Order History</button>
+    </li>
+</ul>
+
+<div class="tab-content profile-modern-content fade-in-up" id="profileTabsContent">
+    <div class="tab-pane fade show active" id="profile-info-pane" role="tabpanel" aria-labelledby="profile-info-tab" tabindex="0">
+        <div class="profile-modern-card">
+            <div class="profile-modern-header">
+                <div class="profile-modern-ident">
+                    <div class="profile-modern-avatar">@initial</div>
+                    <div>
+                        <h3>@Model.FullName</h3>
+                        <p>@Model.EmailAddress</p>
+                    </div>
+                </div>
+                <button class="btn btn-outline-cream btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#editProfileModal">Edit Profile</button>
+            </div>
+
+            <div class="profile-modern-grid">
+                <div>
+                    <label>Full Name</label>
+                    <p>@Model.FullName</p>
+                </div>
+                <div>
+                    <label>Email</label>
+                    <p>@Model.EmailAddress</p>
+                </div>
+                <div>
+                    <label>Phone Number</label>
+                    <p>@(string.IsNullOrWhiteSpace(Model.PhoneNumber) ? "-" : Model.PhoneNumber)</p>
+                </div>
+                <div>
+                    <label>Address</label>
+                    <p>@(string.IsNullOrWhiteSpace(Model.Address) ? "-" : Model.Address)</p>
+                </div>
+            </div>
+
+            <div class="profile-modern-stats">
+                <h4>Account Statistics</h4>
+                <div class="profile-modern-stat-grid">
+                    <div>
+                        <strong>@Model.Orders.Count</strong>
+                        <span>Total Orders</span>
+                    </div>
+                    <div>
+                        <strong>@deliveredOrders</strong>
+                        <span>Delivered</span>
+                    </div>
+                    <div>
+                        <strong>Rs. @totalSpent.ToString("F2")</strong>
+                        <span>Total Spent</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="order-history-pane" role="tabpanel" aria-labelledby="order-history-tab" tabindex="0">
+        <div class="profile-modern-card">
+            <h4 class="mb-3">Order History</h4>
+            @if (!Model.Orders.Any())
+            {
+                <p class="mb-0">No orders yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle profile-orders-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Total</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.Orders)
+                            {
+                                <tr>
+                                    <td>@order.OrderNumber</td>
+                                    <td>@order.OrderedOn.ToLocalTime().ToString("dd MMM yyyy")</td>
+                                    <td>@order.Status</td>
+                                    <td>Rs. @order.Total</td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-2 flex-wrap justify-content-end">
+                                            <button type="button" class="btn btn-outline-cream btn-sm" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" data-order-id="@order.Id">View</button>
+                                            <form asp-action="Reorder" method="post" class="m-0">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="orderId" value="@order.Id" />
+                                                <button class="btn btn-gold btn-sm" type="submit">Reorder</button>
+                                            </form>
+                                            <a asp-action="DownloadInvoice" asp-route-orderId="@order.Id" class="btn btn-outline-cream btn-sm">Invoice</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="order-details-templates" class="d-none">
+                    @foreach (var order in Model.Orders)
+                    {
+                        <div id="order-detail-data-@order.Id">
+                            <div class="mb-3">
+                                <p class="mb-1"><strong>Order:</strong> @order.OrderNumber</p>
+                                <p class="mb-1"><strong>Date:</strong> @order.OrderedOn.ToLocalTime().ToString("dd MMM yyyy")</p>
+                                <p class="mb-1"><strong>Status:</strong> @order.Status</p>
+                                <p class="mb-1"><strong>Payment:</strong> @order.PaymentMethod</p>
+                                <p class="mb-1"><strong>Shipping Address:</strong> @order.ShippingAddress</p>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-sm mb-3">
+                                    <thead>
+                                        <tr>
+                                            <th>Item</th>
+                                            <th>Qty</th>
+                                            <th>Price</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in order.Items)
+                                        {
+                                            <tr>
+                                                <td>@item.CakeName</td>
+                                                <td>@item.Quantity</td>
+                                                <td>Rs. @item.UnitPrice</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex flex-column gap-2">
+                                <div><strong>Subtotal:</strong> Rs. @order.Subtotal</div>
+                                <div><strong>Tax:</strong> Rs. @order.Tax</div>
+                                <div><strong>Discount:</strong> Rs. @order.DiscountAmount</div>
+                                <div><strong>Total:</strong> Rs. @order.Total</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="profile-modern-card mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h4 class="mb-0">Rate Your Delivered Cakes</h4>
+                <span class="badge bg-warning text-dark">Verified Purchases</span>
+            </div>
+
+            @if (!Model.ReviewableItems.Any())
+            {
+                <p class="mb-0">Review forms appear here after your orders are delivered.</p>
+            }
+            else
+            {
+                <div class="reviewable-items-grid">
+                    @foreach (var item in Model.ReviewableItems)
+                    {
+                        <div class="reviewable-item-card">
+                            <div class="reviewable-item-top">
+                                <img src="@item.CakeImageUrl" alt="@item.CakeName" class="reviewable-item-thumb" />
+                                <div>
+                                    <h6 class="mb-1">@item.CakeName</h6>
+                                    <div class="small text-muted">Order #@item.OrderNumber · @item.OrderedOn.ToLocalTime().ToString("dd MMM yyyy")</div>
+                                    <div class="small">Qty: @item.Quantity · Rs. @item.UnitPrice.ToString("0.00")</div>
+                                </div>
+                            </div>
+
+                            <form asp-action="SubmitReview" method="post" class="mt-3">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="OrderId" value="@item.OrderId" />
+                                <input type="hidden" name="CakeId" value="@item.CakeId" />
+
+                                <div class="review-star-input mb-2">
+                                    @for (var star = 5; star >= 1; star--)
+                                    {
+                                        var starId = $"rating-{item.OrderId}-{item.CakeId}-{star}";
+                                        <input type="radio" id="@starId" name="Rating" value="@star" required />
+                                        <label for="@starId" title="@star star@(star > 1 ? "s" : string.Empty)"><i class="bi bi-star-fill"></i></label>
+                                    }
+                                </div>
+
+                                <textarea name="Comment" class="form-control form-control-sm" maxlength="500" rows="3" placeholder="Share your feedback (max 500 characters)" required></textarea>
+                                <button class="btn btn-gold btn-sm mt-2" type="submit">Submit Review</button>
+                            </form>
+
+                            @if (item.LatestReview is not null)
+                            {
+                                <div class="latest-review-note mt-2">
+                                    Last review: @item.LatestReview.CreatedAt.ToLocalTime().ToString("dd MMM yyyy") (@item.LatestReview.Rating/5)
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="profile-modern-card mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h4 class="mb-0">Wishlist</h4>
+                <a asp-controller="Wishlist" asp-action="Index" class="btn btn-outline-cream btn-sm">View Full Wishlist</a>
+            </div>
+
+            @if (!Model.WishlistItems.Any())
+            {
+                <p class="mb-0">No wishlist items yet. <a asp-controller="Shop" asp-action="Index">Browse cakes</a>.</p>
+            }
+            else
+            {
+                <div class="d-grid gap-3">
+                    @foreach (var item in Model.WishlistItems)
+                    {
+                        <div class="wishlist-mini-card">
+                            <img src="@item.Cake?.ImageUrl" alt="@item.Cake?.Name" class="wishlist-mini-thumb" />
+                            <div class="wishlist-mini-meta">
+                                <h6 class="mb-1">@item.Cake?.Name</h6>
+                                <div class="small text-muted mb-1">@item.Cake?.FlavorCategory?.Name | @item.Cake?.TypeCategory?.Name</div>
+                                <strong>Rs. @item.Cake?.Price</strong>
+                            </div>
+                            <form asp-controller="Cart" asp-action="MoveFromWishlist" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="wishlistId" value="@item.Id" />
+                                <button class="btn btn-gold btn-sm" type="submit">Move to Cart</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="Update" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="EmailAddress" class="form-label"></label>
+                            <input asp-for="EmailAddress" class="form-control" readonly />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label"></label>
+                            <input asp-for="FullName" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <input asp-for="PhoneNumber" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="DateOfBirth" class="form-label"></label>
+                            <input asp-for="DateOfBirth" class="form-control" type="date" />
+                        </div>
+                        <div class="col-md-12">
+                            <label asp-for="Address" class="form-label"></label>
+                            <textarea asp-for="Address" class="form-control"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="NotificationPreferences" class="form-label"></label>
+                            <select asp-for="NotificationPreferences" class="form-select">
+                                <option value="All">All updates (offers + order updates)</option>
+                                <option value="OrdersOnly">Only order updates</option>
+                                <option value="OffersOnly">Only offers and promos</option>
+                                <option value="None">No notifications</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Profile Picture Upload</label>
+                            <input type="file" name="profileImage" class="form-control" accept="image/*" />
+                        </div>
+                        <div class="col-md-12">
+                            <label asp-for="SavedAddressesText" class="form-label"></label>
+                            <textarea asp-for="SavedAddressesText" class="form-control" rows="3" placeholder="Add one address per line"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 d-flex gap-2 flex-wrap justify-content-end">
+                        <button class="btn btn-gold" type="submit">Save Profile</button>
+                        <button type="button" class="btn btn-outline-cream" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="orderDetailsModal" tabindex="-1" aria-labelledby="orderDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="orderDetailsModalLabel">Order Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-cream" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var orderModal = document.getElementById('orderDetailsModal');
+            if (!orderModal) return;
+
+            orderModal.addEventListener('show.bs.modal', function (event) {
+                var button = event.relatedTarget;
+                var orderId = button.getAttribute('data-order-id');
+                var source = document.getElementById('order-detail-data-' + orderId);
+                var modalBody = orderModal.querySelector('.modal-body');
+                if (source && modalBody) {
+                    modalBody.innerHTML = source.innerHTML;
+                }
+            });
+        });
+    </script>
+}

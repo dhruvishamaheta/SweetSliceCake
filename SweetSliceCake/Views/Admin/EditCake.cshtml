@@ -1,0 +1,43 @@
+@model Cake
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add Cake" : "Edit Cake";
+    var flavors = ViewBag.Flavors as List<Category> ?? new();
+    var types = ViewBag.Types as List<Category> ?? new();
+}
+
+<div class="glass-panel">
+    <h3>@ViewData["Title"]</h3>
+    <form method="post">
+        @Html.AntiForgeryToken()
+        <input asp-for="Id" type="hidden" />
+        <div class="row g-3">
+            <div class="col-md-6"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /></div>
+            <div class="col-md-6"><label asp-for="Price" class="form-label"></label><input asp-for="Price" class="form-control" /></div>
+            <div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control"></textarea></div>
+            <div class="col-md-6"><label asp-for="ImageUrl" class="form-label"></label><input asp-for="ImageUrl" class="form-control" /></div>
+            <div class="col-md-3">
+                <label asp-for="FlavorCategoryId" class="form-label">Flavour</label>
+                <select asp-for="FlavorCategoryId" class="form-select">
+                    @foreach (var f in flavors)
+                    {
+                        <option value="@f.Id">@f.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="TypeCategoryId" class="form-label">Type</label>
+                <select asp-for="TypeCategoryId" class="form-select">
+                    @foreach (var t in types)
+                    {
+                        <option value="@t.Id">@t.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3"><label class="form-check-label"><input asp-for="IsOffer" class="form-check-input" /> Offer</label></div>
+            <div class="col-md-3"><label class="form-check-label"><input asp-for="IsNewArrival" class="form-check-input" /> New Arrival</label></div>
+            <div class="col-md-3"><label asp-for="PopularityScore" class="form-label"></label><input asp-for="PopularityScore" class="form-control" /></div>
+        </div>
+        <button class="btn btn-gold mt-3" type="submit">Save</button>
+        <a asp-action="Products" class="btn btn-outline-cream mt-3">Back</a>
+    </form>
+</div>

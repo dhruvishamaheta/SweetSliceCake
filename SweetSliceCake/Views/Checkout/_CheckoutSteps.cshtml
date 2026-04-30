@@ -1,0 +1,7 @@
+@model int
+
+<div class="checkout-steps fade-in-up">
+    <div class="step @(Model >= 1 ? "active" : "")">1. Address</div>
+    <div class="step @(Model >= 2 ? "active" : "")">2. Payment</div>
+    <div class="step @(Model >= 3 ? "active" : "")">3. Confirm</div>
+</div>

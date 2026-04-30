@@ -1,0 +1,214 @@
+@model ShopIndexViewModel
+@{
+    ViewData["Title"] = "Shop";
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.AppliedCouponCode))
+{
+    <div class="alert alert-success shop-coupon-alert" role="status">
+        Coupon <strong>@Model.AppliedCouponCode</strong> will be auto-applied at checkout.
+    </div>
+}
+
+<form method="get" class="glass-panel mb-4" id="shopFilterForm">
+    <div class="row g-3 align-items-end justify-content-center">
+        <div class="col-lg-3">
+            <label class="form-label">Search</label>
+            <input class="form-control" name="search" value="@Model.Search" placeholder="Find by name/flavour/type" />
+        </div>
+        <div class="col-lg-2">
+            <label class="form-label">Flavour</label>
+            <select class="form-select" name="flavor" id="flavorFilter">
+                <option value="">All</option>
+                @foreach (var flavor in Model.Flavors)
+                {
+                    if (Model.Flavor == flavor.Name)
+                    {
+                        <option value="@flavor.Name" selected>@flavor.Name</option>
+                    }
+                    else
+                    {
+                        <option value="@flavor.Name">@flavor.Name</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-lg-2">
+            <label class="form-label">Type</label>
+            <select class="form-select" name="type" id="typeFilter">
+                <option value="">All</option>
+                @foreach (var type in Model.Types)
+                {
+                    if (Model.Type == type.Name)
+                    {
+                        <option value="@type.Name" selected>@type.Name</option>
+                    }
+                    else
+                    {
+                        <option value="@type.Name">@type.Name</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-lg-2">
+            <label class="form-label">Sort</label>
+            <select class="form-select" name="sort">
+                <option value="popularity" selected="@(Model.Sort == "popularity" ? "selected" : null)">Popularity</option>
+                <option value="new" selected="@(Model.Sort == "new" ? "selected" : null)">New Arrivals</option>
+                <option value="offers" selected="@(Model.Sort == "offers" ? "selected" : null)">Offers</option>
+                <option value="price_asc" selected="@(Model.Sort == "price_asc" ? "selected" : null)">Price Low-High</option>
+                <option value="price_desc" selected="@(Model.Sort == "price_desc" ? "selected" : null)">Price High-Low</option>
+            </select>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('shopFilterForm');
+            if (!form) {
+                return;
+            }
+
+            function submitFilters() {
+                var pageField = form.querySelector('input[name="page"]');
+                if (pageField) {
+                    pageField.value = '1';
+                }
+                form.submit();
+            }
+
+            var flavorFilter = document.getElementById('flavorFilter');
+            var typeFilter = document.getElementById('typeFilter');
+            var sortFilter = form.querySelector('select[name="sort"]');
+
+            if (flavorFilter) {
+                flavorFilter.addEventListener('change', submitFilters);
+            }
+
+            if (typeFilter) {
+                typeFilter.addEventListener('change', submitFilters);
+            }
+
+            if (sortFilter) {
+                sortFilter.addEventListener('change', submitFilters);
+            }
+        })();
+    </script>
+}
+
+<div class="row g-4">
+    @foreach (var cake in Model.Cakes)
+    {
+        var isWishlisted = Model.WishlistedCakeIds.Contains(cake.Id);
+        Model.ReviewSummaries.TryGetValue(cake.Id, out var reviewSummary);
+        reviewSummary ??= new CakeReviewSummaryViewModel { CakeId = cake.Id, AverageRating = 0, TotalReviews = 0 };
+        <div class="col-sm-6 col-lg-3 fade-in-up">
+            <div class="cake-card h-100">
+                <div class="card-image-wrap">
+                    @if (cake.IsOffer)
+                    {
+                        <span class="offer-badge">Offer</span>
+                    }
+                    <form asp-controller="Wishlist"
+                          asp-action="Add"
+                          method="post"
+                          class="shop-wishlist-form js-wishlist-add-form"
+                          data-ajax-url="@Url.Action("AddAjax", "Wishlist")">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="cakeId" value="@cake.Id" />
+                        <button type="submit"
+                                class="wishlist-fab @(isWishlisted ? "is-added" : "")"
+                                data-added="@(isWishlisted ? "true" : "false")"
+                                title="@(isWishlisted ? "Already in Wishlist" : "Add to Wishlist")"
+                                aria-pressed="@(isWishlisted ? "true" : "false")"
+                                aria-label="@(isWishlisted ? "Already in Wishlist" : "Add to Wishlist")">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.7-4.4-9.3-8C.8 10.3 1.4 6.6 4.2 5c2.1-1.2 4.8-.5 6.3 1.4L12 8l1.5-1.6c1.5-1.9 4.2-2.6 6.3-1.4 2.8 1.6 3.4 5.3 1.5 8-2.6 3.6-9.3 8-9.3 8z"/></svg>
+                        </button>
+                    </form>
+                    <img src="@cake.ImageUrl" alt="@cake.Name" class="card-img-top" />
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <h6>@cake.Name</h6>
+                    <p class="mb-1">@cake.FlavorCategory?.Name | @cake.TypeCategory?.Name</p>
+                    <strong class="mb-3">Rs. @cake.Price</strong>
+
+                    <div class="mb-2">
+                        @if (cake.IsInStock)
+                        {
+                            <span class="badge bg-success">In Stock</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Out of Stock</span>
+                        }
+
+                        @if (cake.IsInStock && cake.StockQuantity <= cake.LowStockThreshold)
+                        {
+                            <span class="badge bg-warning text-dark ms-1">Only @cake.StockQuantity left!</span>
+                        }
+                    </div>
+
+                    <div class="shop-rating-summary mb-3">
+                        <div class="shop-stars" aria-label="Average rating @reviewSummary.AverageRating out of 5">
+                            @for (var i = 1; i <= 5; i++)
+                            {
+                                if (i <= Math.Round(reviewSummary.AverageRating, MidpointRounding.AwayFromZero))
+                                {
+                                    <i class="bi bi-star-fill"></i>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-star"></i>
+                                }
+                            }
+                            <span class="shop-rating-value">@reviewSummary.AverageRating.ToString("0.0")</span>
+                        </div>
+                        <div class="shop-rating-count">
+                            @if (reviewSummary.TotalReviews > 0)
+                            {
+                                @reviewSummary.TotalReviews @:review@(reviewSummary.TotalReviews > 1 ? "s" : "")
+                            }
+                            else
+                            {
+                                @:No reviews yet
+                            }
+                        </div>
+                    </div>
+
+                    <div class="mt-auto d-grid gap-2">
+                        <form asp-controller="Cart"
+                              asp-action="Add"
+                                                            method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="cakeId" value="@cake.Id" />
+                            @if (cake.IsInStock)
+                            {
+                                <button class="btn btn-gold btn-sm" type="submit">Add to Cart</button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-secondary btn-sm" type="button" disabled>Out of Stock</button>
+                            }
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination pagination-choco justify-content-center">
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-search="@Model.Search" asp-route-flavor="@Model.Flavor" asp-route-type="@Model.Type" asp-route-sort="@Model.Sort">@p</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

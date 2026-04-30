@@ -1,0 +1,183 @@
+@model AdminOffersViewModel
+@{
+    ViewData["Title"] = "Manage Offers";
+}
+
+<div class="glass-panel mb-3">
+        <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-8">
+            <label class="form-label">Search offers</label>
+            <input class="form-control" name="search" value="@Model.Search" placeholder="Title, code, description, scope" />
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button class="btn btn-gold w-100" type="submit">Search</button>
+            <a asp-action="Offers" class="btn btn-outline-cream w-100">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="glass-panel admin-table-wrap">
+    <div class="admin-module-header">
+        <h5 class="mb-0">Offers</h5>
+        <button type="button" class="btn btn-sm btn-gold"
+                data-bs-toggle="modal"
+                data-bs-target="#offerModal"
+            data-offer-id="0"
+            data-active="true">Add Offer</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-dark admin-table">
+            <thead><tr><th>Title</th><th>Code</th><th>Scope</th><th>Discount</th><th>Validity</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var offer in Model.Offers)
+                {
+                    <tr>
+                        <td>@offer.Title</td>
+                        <td>@offer.CouponCode</td>
+                        <td><span class="coupon-pill">@offer.ApplicableType</span></td>
+                        <td>@offer.DiscountPercent%</td>
+                        <td>@offer.StartsOn.ToLocalTime().ToString("dd MMM") - @offer.EndsOn.ToLocalTime().ToString("dd MMM")</td>
+                        <td>
+                            @if (offer.IsActive)
+                            {
+                                <span class="admin-badge done">Active</span>
+                            }
+                            else
+                            {
+                                <span class="admin-badge pending">Inactive</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-cream"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#offerModal"
+                                    data-offer-id="@offer.Id"
+                                    data-title="@offer.Title"
+                                    data-description="@offer.Description"
+                                    data-code="@offer.CouponCode"
+                                    data-scope="@offer.ApplicableType"
+                                    data-discount="@offer.DiscountPercent"
+                                    data-starts="@offer.StartsOn.ToLocalTime().ToString("yyyy-MM-ddTHH:mm")"
+                                    data-ends="@offer.EndsOn.ToLocalTime().ToString("yyyy-MM-ddTHH:mm")"
+                                    data-active="@offer.IsActive">Edit</button>
+                            <form asp-action="DeleteOffer" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@offer.Id" />
+                                <button class="btn btn-sm btn-danger" type="submit" onclick="return confirm('Delete offer?');">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <ul class="pagination pagination-choco admin-pagination justify-content-end">
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Offers" asp-route-page="@p" asp-route-search="@Model.Search">@p</a>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+<div class="modal fade" id="offerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form asp-action="SaveOffer" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="offerModalTitle">Add Offer</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="Id" id="offerId" value="0" />
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label">Title</label><input class="form-control" name="Title" id="offerTitle" required /></div>
+                        <div class="col-md-6"><label class="form-label">Coupon Code</label><input class="form-control" name="CouponCode" id="offerCode" required /></div>
+                        <div class="col-md-12"><label class="form-label">Description</label><input class="form-control" name="Description" id="offerDescription" required /></div>
+                        <div class="col-md-6">
+                            <label class="form-label">Applies To</label>
+                            <select class="form-select" name="ApplicableType" id="offerScope" required>
+                                <option value="All Cakes">All Cakes</option>
+                                <option value="Wedding Cakes">Wedding Cakes</option>
+                                <option value="Birthday Cakes">Birthday Cakes</option>
+                                <option value="Chocolate Cakes">Chocolate Cakes</option>
+                                <option value="Cupcakes">Cupcakes</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6"><label class="form-label">Discount %</label><input class="form-control" type="number" step="0.01" min="0.01" max="100" name="DiscountPercent" id="offerDiscount" required /></div>
+                        <div class="col-md-4"><label class="form-label">Starts On</label><input class="form-control" type="datetime-local" name="StartsOn" id="offerStarts" required /></div>
+                        <div class="col-md-4"><label class="form-label">Ends On</label><input class="form-control" type="datetime-local" name="EndsOn" id="offerEnds" required /></div>
+                        <div class="col-md-12 form-check ms-2">
+                            <input class="form-check-input" type="checkbox" name="IsActive" id="offerActive" value="true" />
+                            <input type="hidden" name="IsActive" value="false" />
+                            <label class="form-check-label" for="offerActive">Active</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-cream" type="button" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-gold" type="submit" id="offerSaveButton">Save Offer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const offerModal = document.getElementById("offerModal");
+        const toLocalInputValue = (date) => {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, "0");
+            const d = String(date.getDate()).padStart(2, "0");
+            const hh = String(date.getHours()).padStart(2, "0");
+            const mm = String(date.getMinutes()).padStart(2, "0");
+            return `${y}-${m}-${d}T${hh}:${mm}`;
+        };
+
+        offerModal?.addEventListener("show.bs.modal", event => {
+            const button = event.relatedTarget;
+            if (!button) return;
+
+            const startsInput = document.getElementById("offerStarts");
+            const endsInput = document.getElementById("offerEnds");
+            const startsValue = button.getAttribute("data-starts") || "";
+            const endsValue = button.getAttribute("data-ends") || "";
+            const offerId = button.getAttribute("data-offer-id") || "0";
+            const isEdit = offerId !== "0";
+
+            if (!startsValue || !endsValue) {
+                const now = new Date();
+                const defaultEnd = new Date(now.getTime() + (24 * 60 * 60 * 1000));
+                startsInput.value = toLocalInputValue(now);
+                endsInput.value = toLocalInputValue(defaultEnd);
+            }
+
+            document.getElementById("offerId").value = offerId;
+            document.getElementById("offerTitle").value = button.getAttribute("data-title") || "";
+            document.getElementById("offerDescription").value = button.getAttribute("data-description") || "";
+            document.getElementById("offerCode").value = button.getAttribute("data-code") || "";
+            document.getElementById("offerScope").value = button.getAttribute("data-scope") || "All Cakes";
+            document.getElementById("offerDiscount").value = button.getAttribute("data-discount") || "";
+            if (startsValue) {
+                startsInput.value = startsValue;
+            }
+            if (endsValue) {
+                endsInput.value = endsValue;
+            }
+
+            const isActive = (button.getAttribute("data-active") || "true").toLowerCase() === "true";
+            const activeCheckbox = document.getElementById("offerActive");
+            activeCheckbox.checked = isEdit ? isActive : true;
+
+            document.getElementById("offerModalTitle").textContent = isEdit ? "Edit Offer" : "Add Offer";
+            document.getElementById("offerSaveButton").textContent = isEdit ? "Update Offer" : "Save Offer";
+        });
+    </script>
+}

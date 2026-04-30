@@ -1,0 +1,27 @@
+@model CheckoutPaymentViewModel
+@{
+    ViewData["Title"] = "Checkout - Payment";
+}
+
+<partial name="_CheckoutSteps" model="2" />
+
+<div class="glass-panel mt-4">
+    <h3>Step 2: Payment</h3>
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="PaymentMethod" class="form-label"></label>
+            <select asp-for="PaymentMethod" class="form-select">
+                <option>Cash on Delivery</option>
+                <option>UPI</option>
+                <option>Credit Card</option>
+                <option>Net Banking</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label asp-for="CouponCode" class="form-label"></label>
+            <input asp-for="CouponCode" class="form-control" placeholder="Optional coupon code" />
+        </div>
+        <button class="btn btn-gold" type="submit">Continue to Confirm</button>
+    </form>
+</div>

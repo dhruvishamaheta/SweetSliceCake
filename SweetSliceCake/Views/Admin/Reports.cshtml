@@ -1,0 +1,69 @@
+@{
+    ViewData["Title"] = "Sales Reports";
+}
+@model AdminReportsViewModel
+
+<div class="admin-stat-grid mb-3">
+    <div class="admin-stat-card"><span>Total Sales</span><strong>Rs. @Model.TotalSales</strong></div>
+    <div class="admin-stat-card"><span>Total Orders</span><strong>@Model.TotalOrders</strong></div>
+    <div class="admin-stat-card"><span>Average Order Value</span><strong>Rs. @Model.AverageOrderValue</strong></div>
+    <div class="admin-stat-card d-flex align-items-center justify-content-center gap-2">
+        <a asp-action="ExportSalesCsv" class="btn btn-sm btn-outline-cream">Export CSV</a>
+        <a asp-action="ExportSalesPdf" class="btn btn-sm btn-gold">Export PDF</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="glass-panel admin-table-wrap">
+            <h5>Monthly Revenue</h5>
+            @if (!Model.MonthlySales.Any())
+            {
+                <p>No sales data yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table admin-table">
+                        <thead><tr><th>Month</th><th>Revenue</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in Model.MonthlySales)
+                            {
+                                <tr>
+                                    <td>@row.Label</td>
+                                    <td>Rs. @row.Total</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="glass-panel admin-table-wrap">
+            <h5>Top-Selling Cakes</h5>
+            @if (!Model.TopSellingCakes.Any())
+            {
+                <p>No order-item data yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table admin-table">
+                        <thead><tr><th>Cake</th><th>Sold</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in Model.TopSellingCakes)
+                            {
+                                <tr>
+                                    <td>@row.Name</td>
+                                    <td>@row.Quantity</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

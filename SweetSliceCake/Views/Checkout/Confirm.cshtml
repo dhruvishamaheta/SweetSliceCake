@@ -1,0 +1,42 @@
+@model CheckoutConfirmViewModel
+@{
+    ViewData["Title"] = "Checkout - Confirm";
+}
+
+<partial name="_CheckoutSteps" model="3" />
+
+<div class="row g-4 mt-2">
+    <div class="col-lg-8">
+        <div class="glass-panel">
+            <h4>Step 3: Confirm Order</h4>
+            <p><strong>Address:</strong> @Model.Address</p>
+            <p><strong>Payment:</strong> @Model.PaymentMethod</p>
+            <div class="d-grid gap-3">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="cart-row">
+                        <img src="@item.Cake?.ImageUrl" alt="@item.Cake?.Name" class="cart-thumb" />
+                        <div class="flex-grow-1">
+                            <strong>@item.Cake?.Name</strong>
+                            <p>Qty: @item.Quantity</p>
+                        </div>
+                        <span>Rs. @((item.Cake?.Price ?? 0) * item.Quantity)</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="glass-panel">
+            <h4>Order Summary</h4>
+            <p>Subtotal: Rs. @Model.Subtotal</p>
+            <p>Tax: Rs. @Model.Tax</p>
+            <p>Discount: Rs. @Model.Discount</p>
+            <p class="fs-5"><strong>Total: Rs. @Model.Total</strong></p>
+            <form asp-action="PlaceOrder" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-gold w-100">Place Order</button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,166 @@
+@model AdminUsersViewModel
+@{
+    ViewData["Title"] = "Users";
+}
+
+<div class="glass-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">Search users</label>
+            <input class="form-control" name="search" value="@Model.Search" placeholder="Name or email" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Role</label>
+            <select class="form-select" name="roleFilter">
+                <option value="">All roles</option>
+                <option value="Admin" selected="@(Model.RoleFilter == "Admin" ? "selected" : null)">Admin</option>
+                <option value="Customer" selected="@(Model.RoleFilter == "Customer" ? "selected" : null)">Customer</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button class="btn btn-gold w-100" type="submit">Apply</button>
+            <a asp-action="Users" class="btn btn-outline-cream w-100">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="glass-panel admin-table-wrap">
+    <div class="admin-module-header">
+        <h5 class="mb-0">Users (@Model.TotalUsers)</h5>
+        <button class="btn btn-sm btn-gold" data-bs-toggle="modal" data-bs-target="#userModal" data-user-id="" data-user-fullname="" data-user-email="" data-user-phone="" data-user-address="" data-user-role="Customer">Add User</button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table admin-table">
+            <thead>
+                <tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td>@user.FullName</td>
+                        <td>@user.Email</td>
+                        <td>@user.PhoneNumber</td>
+                        <td>@user.Role</td>
+                        <td class="text-nowrap">
+                            <button class="btn btn-sm btn-outline-cream"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#userModal"
+                                    data-user-id="@user.Id"
+                                    data-user-fullname="@user.FullName"
+                                    data-user-email="@user.Email"
+                                    data-user-phone="@user.PhoneNumber"
+                                    data-user-address="@user.Address"
+                                    data-user-role="@user.Role">Edit</button>
+                            <button class="btn btn-sm btn-outline-cream"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#detailsModal"
+                                    data-user-fullname="@user.FullName"
+                                    data-user-email="@user.Email"
+                                    data-user-phone="@user.PhoneNumber"
+                                    data-user-address="@user.Address"
+                                    data-user-role="@user.Role">View</button>
+                            <form asp-action="DeleteUser" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@user.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this user?');">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <ul class="pagination pagination-choco admin-pagination justify-content-end">
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Users" asp-route-page="@p" asp-route-search="@Model.Search" asp-route-roleFilter="@Model.RoleFilter">@p</a>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+<div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form asp-action="SaveUser" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Add / Edit User</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="Id" id="userId" />
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label">Full Name</label><input class="form-control" name="FullName" id="userFullName" required /></div>
+                        <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" type="email" name="Email" id="userEmail" required /></div>
+                        <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" name="PhoneNumber" id="userPhone" /></div>
+                        <div class="col-md-6"><label class="form-label">Role</label>
+                            <select class="form-select" name="Role" id="userRole">
+                                <option value="Customer">Customer</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="col-12"><label class="form-label">Address</label><input class="form-control" name="Address" id="userAddress" /></div>
+                        <div class="col-12"><label class="form-label">Password (for new users)</label><input class="form-control" name="Password" type="password" minlength="6" /></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-cream" type="button" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-gold" type="submit">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">User Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Name:</strong> <span id="detailName"></span></p>
+                <p><strong>Email:</strong> <span id="detailEmail"></span></p>
+                <p><strong>Phone:</strong> <span id="detailPhone"></span></p>
+                <p><strong>Role:</strong> <span id="detailRole"></span></p>
+                <p><strong>Address:</strong> <span id="detailAddress"></span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const userModal = document.getElementById("userModal");
+        userModal?.addEventListener("show.bs.modal", event => {
+            const button = event.relatedTarget;
+            if (!button) return;
+            document.getElementById("userId").value = button.getAttribute("data-user-id") || "";
+            document.getElementById("userFullName").value = button.getAttribute("data-user-fullname") || "";
+            document.getElementById("userEmail").value = button.getAttribute("data-user-email") || "";
+            document.getElementById("userPhone").value = button.getAttribute("data-user-phone") || "";
+            document.getElementById("userAddress").value = button.getAttribute("data-user-address") || "";
+            document.getElementById("userRole").value = button.getAttribute("data-user-role") || "Customer";
+        });
+
+        const detailsModal = document.getElementById("detailsModal");
+        detailsModal?.addEventListener("show.bs.modal", event => {
+            const button = event.relatedTarget;
+            if (!button) return;
+            document.getElementById("detailName").textContent = button.getAttribute("data-user-fullname") || "-";
+            document.getElementById("detailEmail").textContent = button.getAttribute("data-user-email") || "-";
+            document.getElementById("detailPhone").textContent = button.getAttribute("data-user-phone") || "-";
+            document.getElementById("detailRole").textContent = button.getAttribute("data-user-role") || "-";
+            document.getElementById("detailAddress").textContent = button.getAttribute("data-user-address") || "-";
+        });
+    </script>
+}

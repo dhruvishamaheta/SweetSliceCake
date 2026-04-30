@@ -1,0 +1,73 @@
+@model AdminOrdersViewModel
+@{
+    ViewData["Title"] = "Orders";
+}
+
+<div class="glass-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label">Search orders</label>
+            <input class="form-control" name="search" value="@Model.Search" placeholder="Order number or address" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select class="form-select" name="status">
+                <option value="">All</option>
+                <option value="Placed" selected="@(Model.Status == "Placed" ? "selected" : null)">Placed</option>
+                <option value="Preparing" selected="@(Model.Status == "Preparing" ? "selected" : null)">Preparing</option>
+                <option value="Shipped" selected="@(Model.Status == "Shipped" ? "selected" : null)">Shipped</option>
+                <option value="Delivered" selected="@(Model.Status == "Delivered" ? "selected" : null)">Delivered</option>
+                <option value="Cancelled" selected="@(Model.Status == "Cancelled" ? "selected" : null)">Cancelled</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-gold w-100" type="submit">Apply</button>
+            <a asp-action="Orders" class="btn btn-outline-cream w-100">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="glass-panel admin-table-wrap table-responsive">
+    <table class="table admin-table">
+        <thead>
+            <tr><th>Order ID</th><th>Date</th><th>Total</th><th>Status</th><th>Update</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Model.Orders)
+            {
+                <tr>
+                    <td>@order.OrderNumber</td>
+                    <td>@order.OrderedOn.ToLocalTime().ToString("dd MMM yyyy hh:mm tt")</td>
+                    <td>Rs. @order.Total</td>
+                    <td>@order.Status</td>
+                    <td>
+                        <form asp-action="UpdateOrderStatus" method="post" class="d-flex gap-2">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@order.Id" />
+                            <select class="form-select form-select-sm" name="status">
+                                <option selected="@(order.Status == "Placed" ? "selected" : null)">Placed</option>
+                                <option selected="@(order.Status == "Preparing" ? "selected" : null)">Preparing</option>
+                                <option selected="@(order.Status == "Shipped" ? "selected" : null)">Shipped</option>
+                                <option selected="@(order.Status == "Delivered" ? "selected" : null)">Delivered</option>
+                                <option selected="@(order.Status == "Cancelled" ? "selected" : null)">Cancelled</option>
+                            </select>
+                            <button class="btn btn-sm btn-gold" type="submit">Save</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (Model.TotalPages > 1)
+    {
+        <ul class="pagination pagination-choco admin-pagination justify-content-end">
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Orders" asp-route-page="@p" asp-route-search="@Model.Search" asp-route-status="@Model.Status">@p</a>
+                </li>
+            }
+        </ul>
+    }
+</div>

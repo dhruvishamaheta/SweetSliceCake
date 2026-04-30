@@ -1,0 +1,345 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<!-- Header Section -->
+<section class="admin-dashboard-header mb-4 fade-in-up">
+    <div>
+        <h1 class="admin-dashboard-title">Admin Dashboard – SweetSlice</h1>
+        <p class="admin-dashboard-subtitle">Track revenue, orders, and product performance from one clear control center.</p>
+    </div>
+    <div class="admin-header-actions">
+        <a href="#" class="btn btn-export"><i class="bi bi-download"></i> Export Reports</a>
+    </div>
+</section>
+
+<!-- Top Metrics Cards Section -->
+<div class="admin-kpi-grid mb-4">
+    <div class="admin-kpi-card fade-in-up">
+        <div class="admin-kpi-icon revenue">
+            <i class="bi bi-currency-rupee"></i>
+        </div>
+        <div class="admin-kpi-content">
+            <span class="admin-kpi-label">Total Revenue</span>
+            <strong class="admin-kpi-value">Rs. @Model.TotalRevenue.ToString("F2")</strong>
+        </div>
+    </div>
+
+    <div class="admin-kpi-card fade-in-up">
+        <div class="admin-kpi-icon orders">
+            <i class="bi bi-bag-check"></i>
+        </div>
+        <div class="admin-kpi-content">
+            <span class="admin-kpi-label">Total Orders</span>
+            <strong class="admin-kpi-value">@Model.TotalOrders</strong>
+        </div>
+    </div>
+
+    <div class="admin-kpi-card fade-in-up">
+        <div class="admin-kpi-icon products">
+            <i class="bi bi-cake2"></i>
+        </div>
+        <div class="admin-kpi-content">
+            <span class="admin-kpi-label">Products Count</span>
+            <strong class="admin-kpi-value">@Model.TotalProducts</strong>
+        </div>
+    </div>
+
+    <div class="admin-kpi-card fade-in-up">
+        <div class="admin-kpi-icon pending">
+            <i class="bi bi-clock-history"></i>
+        </div>
+        <div class="admin-kpi-content">
+            <span class="admin-kpi-label">Pending Orders</span>
+            <strong class="admin-kpi-value">@Model.PendingOrders</strong>
+        </div>
+    </div>
+
+    <div class="admin-kpi-card fade-in-up">
+        <div class="admin-kpi-icon orders">
+            <i class="bi bi-chat-square-quote"></i>
+        </div>
+        <div class="admin-kpi-content">
+            <span class="admin-kpi-label">Pending Reviews</span>
+            <strong class="admin-kpi-value">@Model.PendingReviews</strong>
+        </div>
+    </div>
+
+    <div class="admin-kpi-card fade-in-up">
+        <div class="admin-kpi-icon pending">
+            <i class="bi bi-exclamation-triangle"></i>
+        </div>
+        <div class="admin-kpi-content">
+            <span class="admin-kpi-label">Low Stock Alerts</span>
+            <strong class="admin-kpi-value">@Model.LowStockItems</strong>
+        </div>
+    </div>
+</div>
+
+<div class="mb-4 text-end">
+    <a asp-action="Stock" class="btn btn-outline-cream"><i class="bi bi-box-seam"></i> Manage Stock</a>
+    <a asp-action="Reviews" class="btn btn-outline-cream"><i class="bi bi-shield-check"></i> Moderate Reviews</a>
+</div>
+
+@if (Model.LowStockAlerts.Any())
+{
+    <div class="alert alert-warning d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4" role="alert">
+        <div>
+            <strong>Low stock reminder:</strong> @Model.LowStockItems product(s) need attention.
+            <ul class="mb-0 mt-2">
+                @foreach (var item in Model.LowStockAlerts)
+                {
+                    <li>@item.Name - @item.StockQuantity left (threshold @item.LowStockThreshold)</li>
+                }
+            </ul>
+        </div>
+        <a asp-action="Stock" class="btn btn-sm btn-warning">Open Stock Panel</a>
+    </div>
+}
+
+<!-- Charts Section -->
+<div class="row mb-4 g-3 fade-in-up">
+    <div class="col-lg-6">
+        <div class="glass-panel chart-panel">
+            <div class="admin-chart-header mb-3">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Products by Category</h5>
+                <span class="admin-live-pill">Live <small id="categoryChartMeta">updating...</small></span>
+            </div>
+            <div style="position: relative; height: 300px;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="glass-panel chart-panel">
+            <div class="admin-chart-header mb-3">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> Sales Trend</h5>
+            </div>
+            <div style="position: relative; height: 300px;">
+                <canvas id="salesChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders Table Section -->
+<div class="glass-panel admin-table-wrap fade-in-up">
+    <div class="admin-table-header mb-3">
+        <div>
+            <h5 class="mb-0"><i class="bi bi-list-check"></i> Recent Orders</h5>
+        </div>
+        <a asp-action="Orders" class="btn btn-sm btn-outline-cream">Manage All Orders</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table admin-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.RecentOrders.Any())
+                {
+                    @foreach (var order in Model.RecentOrders)
+                    {
+                        <tr>
+                            <td><strong>#@order.OrderNumber</strong></td>
+                            <td>@order.User?.FullName</td>
+                            <td>
+                                <span class="badge badge-info">@order.Items.Count @(order.Items.Count == 1 ? "item" : "items")</span>
+                            </td>
+                            <td>Rs. @order.Total.ToString("F2")</td>
+                            <td>
+                                <span class="status-badge status-@order.Status.ToLower()">@order.Status</span>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">No orders yet</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Products by Category - Live Pie Circle
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        const categoryChartMeta = document.getElementById('categoryChartMeta');
+        const categoryLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryLabels));
+        const categoryCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryProductCounts));
+
+        const categoryColors = [
+            '#eb7a73',
+            '#efc45b',
+            '#9eb46a',
+            '#a788cf',
+            '#5baed0',
+            '#f39bb7',
+            '#8dcfa8'
+        ];
+
+        const axisLabelColor = '#ffffff';
+        const gridLineColor = 'rgba(255, 255, 255, 0.12)';
+
+        const categoryChart = new Chart(categoryCtx, {
+            type: 'pie',
+            data: {
+                labels: categoryLabels,
+                datasets: [{
+                    label: 'Products',
+                    data: categoryCounts,
+                    backgroundColor: categoryColors.slice(0, categoryLabels.length),
+                    borderColor: 'rgba(31, 18, 14, 0.34)',
+                    borderWidth: 2,
+                    hoverOffset: 12
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom',
+                        labels: {
+                            color: axisLabelColor,
+                            font: { size: 12, weight: '500' },
+                            padding: 15
+                        }
+                    },
+                    tooltip: {
+                        titleColor: '#ffffff',
+                        bodyColor: '#ffffff',
+                        backgroundColor: 'rgba(33, 20, 14, 0.94)',
+                        borderColor: 'rgba(251, 239, 216, 0.28)',
+                        borderWidth: 1,
+                        callbacks: {
+                            label: function (context) {
+                                const value = Number(context.raw || 0);
+                                const total = context.dataset.data.reduce((sum, item) => sum + Number(item || 0), 0);
+                                const percent = total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
+                                return `${context.label}: ${value} (${percent}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        const setCategoryChartMeta = (text) => {
+            if (categoryChartMeta) {
+                categoryChartMeta.textContent = text;
+            }
+        };
+
+        const updateCategoryChart = (labels, values, updatedAtText) => {
+            categoryChart.data.labels = labels;
+            categoryChart.data.datasets[0].data = values;
+            categoryChart.data.datasets[0].backgroundColor = categoryColors
+                .slice(0, labels.length)
+                .concat(Array(Math.max(0, labels.length - categoryColors.length)).fill('#deb887'));
+            categoryChart.update();
+            setCategoryChartMeta(updatedAtText || 'updated');
+        };
+
+        setCategoryChartMeta('now');
+
+        const refreshCategoryChart = async () => {
+            try {
+                const response = await fetch('@Url.Action("CategoryDistributionData", "Admin")', {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                if (!response.ok) {
+                    return;
+                }
+
+                const payload = await response.json();
+                if (!Array.isArray(payload.labels) || !Array.isArray(payload.values)) {
+                    return;
+                }
+
+                updateCategoryChart(payload.labels, payload.values, payload.updatedAt);
+            } catch {
+                setCategoryChartMeta('reconnecting...');
+            }
+        };
+
+        setInterval(refreshCategoryChart, 5000);
+
+        // Sales Trend - Line Chart
+        const salesCtx = document.getElementById('salesChart').getContext('2d');
+        const salesLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SalesLabels));
+        const salesValues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SalesValues));
+
+        new Chart(salesCtx, {
+            type: 'line',
+            data: {
+                labels: salesLabels,
+                datasets: [{
+                    label: 'Monthly Revenue (Rs.)',
+                    data: salesValues,
+                    borderColor: '#deb887',
+                    backgroundColor: 'rgba(251, 239, 216, 0.12)',
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#f2bdc9',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2.5,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    borderWidth: 3,
+                    pointStyle: 'circle'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: {
+                            color: axisLabelColor,
+                            font: { size: 12, weight: '500' },
+                            padding: 15
+                        }
+                    },
+                    tooltip: {
+                        titleColor: '#ffffff',
+                        bodyColor: '#ffffff',
+                        backgroundColor: 'rgba(33, 20, 14, 0.94)',
+                        borderColor: 'rgba(251, 239, 216, 0.28)',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: axisLabelColor, font: { size: 11 } },
+                        grid: { color: gridLineColor, drawBorder: false },
+                        border: { display: false }
+                    },
+                    x: {
+                        ticks: { color: axisLabelColor, font: { size: 11 } },
+                        grid: { color: gridLineColor, drawBorder: false },
+                        border: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+}
+
+

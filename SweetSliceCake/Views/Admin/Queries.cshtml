@@ -1,0 +1,134 @@
+@model AdminQueriesViewModel
+@{
+    ViewData["Title"] = "User Queries";
+}
+
+<div class="glass-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label">Search message</label>
+            <input class="form-control" name="search" value="@Model.Search" placeholder="Name, email, or message" />
+        </div>
+        <div class="col-md-3">
+            <div class="form-check mt-4">
+                <input class="form-check-input" type="checkbox" name="pendingOnly" value="true" id="pendingOnly" checked="@(Model.PendingOnly ? "checked" : null)" />
+                <label for="pendingOnly" class="form-check-label">Pending only</label>
+            </div>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-gold w-100" type="submit">Apply</button>
+            <a asp-action="Queries" class="btn btn-outline-cream w-100">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="glass-panel admin-table-wrap">
+    <div class="admin-module-header">
+        <h5 class="mb-0">Customer Queries (@Model.TotalItems)</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table admin-table">
+            <thead>
+                <tr><th>Customer</th><th>Message</th><th>Status</th><th>Date</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var query in Model.Queries)
+                {
+                    <tr>
+                        <td>
+                            <strong>@query.Name</strong>
+                            <div>@query.Email</div>
+                        </td>
+                        <td>
+                            <div>@query.Message</div>
+                            @if (!string.IsNullOrWhiteSpace(query.AdminReply))
+                            {
+                                <small class="text-info">Reply: @query.AdminReply</small>
+                            }
+                        </td>
+                        <td>
+                            @if (query.IsResolved)
+                            {
+                                <span class="admin-badge done">Resolved</span>
+                            }
+                            else
+                            {
+                                <span class="admin-badge pending">Pending</span>
+                            }
+                        </td>
+                        <td>@query.SentOn.ToLocalTime().ToString("dd MMM yyyy hh:mm tt")</td>
+                        <td class="text-nowrap">
+                            <button class="btn btn-sm btn-outline-cream"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#replyModal"
+                                    data-query-id="@query.Id"
+                                    data-query-name="@query.Name"
+                                    data-query-email="@query.Email"
+                                    data-query-message="@query.Message"
+                                    data-query-reply="@query.AdminReply">Reply</button>
+                            <form asp-action="DeleteQuery" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@query.Id" />
+                                <button class="btn btn-sm btn-danger" type="submit" onclick="return confirm('Delete this query?');">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <ul class="pagination pagination-choco admin-pagination justify-content-end">
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Queries" asp-route-page="@p" asp-route-search="@Model.Search" asp-route-pendingOnly="@Model.PendingOnly">@p</a>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+<div class="modal fade" id="replyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form asp-action="ReplyQuery" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Reply to Query</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="queryId" name="id" />
+                    <p><strong>Customer:</strong> <span id="queryCustomer"></span></p>
+                    <p><strong>Email:</strong> <span id="queryEmail"></span></p>
+                    <p class="mb-2"><strong>Message:</strong></p>
+                    <div class="glass-panel mb-3" id="queryMessage"></div>
+                    <label class="form-label">Reply</label>
+                    <textarea class="form-control" id="queryReply" name="replyMessage" rows="5" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-cream" type="button" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-gold" type="submit">Save Reply</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const replyModal = document.getElementById("replyModal");
+        replyModal?.addEventListener("show.bs.modal", event => {
+            const button = event.relatedTarget;
+            if (!button) return;
+            document.getElementById("queryId").value = button.getAttribute("data-query-id") || "";
+            document.getElementById("queryCustomer").textContent = button.getAttribute("data-query-name") || "";
+            document.getElementById("queryEmail").textContent = button.getAttribute("data-query-email") || "";
+            document.getElementById("queryMessage").textContent = button.getAttribute("data-query-message") || "";
+            document.getElementById("queryReply").value = button.getAttribute("data-query-reply") || "";
+        });
+    </script>
+}

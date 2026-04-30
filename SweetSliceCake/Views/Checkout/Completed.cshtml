@@ -1,0 +1,78 @@
+@model CheckoutCompleteViewModel
+@{
+    ViewData["Title"] = "Order Confirmed";
+}
+
+<section class="glass-panel fade-in-up mt-4 order-success-panel">
+    <div class="order-success-head text-center mb-4">
+        <div class="order-success-badge" aria-hidden="true">✓</div>
+        <h2>Order Placed Successfully</h2>
+        <p>Thank you for choosing SweetSlice. Your order is confirmed and our team has started preparing it.</p>
+        @if (ViewData["OrderConfirmationMessage"] is string confirmationMessage)
+        {
+            <div class="alert alert-success mt-3">
+                <strong>@confirmationMessage</strong>
+            </div>
+        }
+    </div>
+
+    <div class="order-success-meta-grid mb-4">
+        <div><span>Order ID</span><strong>@Model.OrderNumber</strong></div>
+        <div><span>Date</span><strong>@Model.OrderedOn.ToLocalTime().ToString("dd MMM yyyy hh:mm tt")</strong></div>
+        <div><span>Payment</span><strong>@Model.PaymentMethod</strong></div>
+        <div><span>Total Paid</span><strong>Rs. @Model.Total.ToString("0.00")</strong></div>
+    </div>
+
+    <div class="order-success-bill">
+        <div class="glass-panel bill-panel">
+            <div class="d-flex justify-content-between align-items-center mb-3 gap-3 flex-wrap">
+                <div>
+                    <h4 class="mb-1">Invoice</h4>
+                    <p class="small text-muted mb-0">Detailed bill for your latest order.</p>
+                </div>
+                <button type="button" class="btn btn-outline-cream" onclick="window.print()">Download Bill</button>
+            </div>
+
+            <div class="billing-info mb-3">
+                <div><strong>Shipping Address</strong></div>
+                <p class="mb-0">@Model.ShippingAddress</p>
+            </div>
+
+            <div class="checkout-summary-items mb-3">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="summary-line">
+                        <span>@item.CakeName x @item.Quantity</span>
+                        <strong>Rs. @((item.UnitPrice * item.Quantity).ToString("0.00"))</strong>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(item.CustomMessage))
+                    {
+                        <p class="text-muted small mb-2">Message: @item.CustomMessage</p>
+                    }
+                }
+            </div>
+
+            <div class="summary-line mt-3">
+                <span>Subtotal</span>
+                <strong>Rs. @Model.Subtotal.ToString("0.00")</strong>
+            </div>
+            <div class="summary-line">
+                <span>Tax</span>
+                <strong>Rs. @Model.Tax.ToString("0.00")</strong>
+            </div>
+            <div class="summary-line">
+                <span>Discount</span>
+                <strong>- Rs. @Model.Discount.ToString("0.00")</strong>
+            </div>
+            <div class="summary-line summary-line-total mt-2">
+                <span>Final Total</span>
+                <strong>Rs. @Model.Total.ToString("0.00")</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-2 flex-wrap mt-4">
+        <a asp-controller="Profile" asp-action="Index" class="btn btn-outline-cream">View My Orders</a>
+        <a asp-controller="Shop" asp-action="Index" class="btn btn-gold">Continue Shopping</a>
+    </div>
+</section>

@@ -1,0 +1,93 @@
+    @model IEnumerable<Offer>
+@{
+    ViewData["Title"] = "Offers";
+    var now = DateTime.UtcNow;
+    var totalOffers = Model.Count();
+    var liveOffers = Model.Count(o => o.IsActive);
+}
+
+<section class="inner-hero fade-in-up">
+    <div class="offers-hero-content">
+        <h1>Sweet Deals & Coupon Codes</h1>
+        <p>Every coupon is tied to a specific cake group such as wedding cakes, birthday cakes, or chocolate cakes. Active offers are available immediately in checkout and shop filtering.</p>
+        <div class="offers-hero-stats">
+            <div class="offers-stat-card">
+                <span>Total Offers</span>
+                <strong>@totalOffers</strong>
+            </div>
+            <div class="offers-stat-card">
+                <span>Active Now</span>
+                <strong>@liveOffers</strong>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (TempData["CouponMessage"] is not null)
+{
+    <div class="alert alert-info mt-3">@TempData["CouponMessage"]</div>
+}
+
+<div class="row g-4 mt-1 offers-grid">
+    @if (!Model.Any())
+    {
+        <div class="col-12">
+            <div class="glass-panel offers-empty-state">
+                <h5>No offers are available right now.</h5>
+                <p class="mb-0">Please check back soon for fresh discounts and seasonal promotions.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        @foreach (var offer in Model)
+        {
+            var isLive = offer.IsActive;
+            var statusText = isLive ? "Active" : "Inactive";
+            var statusClass = isLive ? "is-live" : "is-inactive";
+            var categoryTag = string.IsNullOrWhiteSpace(offer.ApplicableType) ? "All Cakes" : offer.ApplicableType;
+            var shopRouteType = categoryTag.Equals("All Cakes", StringComparison.OrdinalIgnoreCase) ? null : categoryTag;
+
+            <div class="col-md-6 col-xl-4 d-flex">
+                <article class="glass-panel h-100 w-100 offers-card fade-in-up">
+                    <div class="offers-card-top">
+                        <span class="offers-discount">@offer.DiscountPercent.ToString("0.##")% OFF</span>
+                        <span class="offers-status @statusClass">@statusText</span>
+                    </div>
+                    <h5>@offer.Title</h5>
+                    <p class="offers-description">@offer.Description</p>
+
+                    <div class="offers-meta-row">
+                        <span>Coupon Code</span>
+                        <span class="coupon-pill">@offer.CouponCode</span>
+                    </div>
+
+                    <div class="offers-meta-row">
+                        <span>Category</span>
+                        <span class="offers-category-pill">@categoryTag</span>
+                    </div>
+
+                    <div class="offers-date-grid">
+                        <div>
+                            <small>Starts</small>
+                            <strong>@offer.StartsOn.ToLocalTime().ToString("dd MMM yyyy")</strong>
+                        </div>
+                        <div>
+                            <small>Ends</small>
+                            <strong>@offer.EndsOn.ToLocalTime().ToString("dd MMM yyyy")</strong>
+                        </div>
+                    </div>
+
+                    <a class="btn btn-gold offers-shop-btn"
+                       asp-controller="Shop"
+                       asp-action="Index"
+                       asp-route-type="@shopRouteType"
+                       asp-route-sort="offers"
+                       asp-route-coupon="@offer.CouponCode">
+                        Shop Now
+                    </a>
+                </article>
+            </div>
+        }
+    }
+</div>

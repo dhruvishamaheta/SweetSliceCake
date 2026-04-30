@@ -1,0 +1,93 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Cart";
+}
+
+<div class="cart-page">
+    <section class="inner-hero fade-in-up cart-hero">
+        <h1>Your Cart</h1>
+    </section>
+
+    @if (TempData["CartMessage"] is not null)
+{
+    <div class="alert alert-warning">@TempData["CartMessage"]</div>
+}
+
+@if (!Model.Items.Any())
+{
+    <div class="glass-panel">Your cart is empty. <a asp-controller="Shop" asp-action="Index">Start shopping</a>.</div>
+}
+else
+{
+    <div class="cart-body row g-4">
+        <div class="col-12">
+            <div class="glass-panel cart-list-panel">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="cart-row">
+                        <img src="@item.Cake?.ImageUrl" alt="@item.Cake?.Name" class="cart-thumb" />
+
+                        <div class="cart-item-main">
+                            <div class="cart-item-head d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                                <div>
+                                    <h5 class="cart-item-title mb-1">@item.Cake?.Name</h5>
+                                </div>
+                                <div class="cart-line-total text-end">
+                                    Rs. @(((item.Cake?.Price ?? 0) * item.Quantity).ToString("0.00"))
+                                </div>
+                            </div>
+
+                            <form id="update-item-@item.Id" asp-action="UpdateQuantity" method="post" class="cart-update-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+
+                                <div class="qty-control-wrap mb-2">
+                                    <button type="button" class="qty-adjust-btn" data-step="-1" aria-label="Decrease quantity">-</button>
+                                    <input type="number" class="form-control qty-input" name="quantity" min="1" value="@item.Quantity" />
+                                    <button type="button" class="qty-adjust-btn" data-step="1" aria-label="Increase quantity">+</button>
+                                    <span class="small text-muted">Quantity</span>
+                                </div>
+
+                                <div class="mt-2">
+                                    <label class="form-label mb-1 cart-message-label">Cake Message (optional)</label>
+                                    <textarea class="form-control cart-message-input"
+                                              name="customMessage"
+                                              rows="2"
+                                              maxlength="120"
+                                              placeholder="Example: Happy Birthday Aanya">@item.CustomMessage</textarea>
+                                    @if (!string.IsNullOrWhiteSpace(item.CustomMessage))
+                                    {
+                                        <p class="cart-message-preview mb-0 mt-1">Saved message: "@item.CustomMessage"</p>
+                                    }
+                                </div>
+                            </form>
+
+                            <div class="d-flex gap-2 mt-3 align-items-center flex-wrap cart-action-row">
+                                <button class="btn btn-sm btn-outline-cream" type="submit" form="update-item-@item.Id">Update Item</button>
+                                <form asp-action="Remove" method="post" class="m-0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button class="btn btn-sm btn-gold" type="submit">Remove</button>
+                                </form>
+                                <form asp-action="BuyNowFromCart" method="post" class="m-0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button class="btn btn-sm btn-gold" type="submit">Buy Now</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="mt-3">
+                <a asp-controller="Shop" asp-action="Index" class="btn btn-outline-cream">Continue Shopping</a>
+            </div>
+
+            <div class="cart-bottom-note mt-4">
+                Want more cakes? Update item quantity, then use Continue Shopping to add more.
+            </div>
+        </div>
+    </div>
+}
+</div>

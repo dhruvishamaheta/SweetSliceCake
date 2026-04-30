@@ -1,0 +1,116 @@
+@model AdminStockViewModel
+@{
+    ViewData["Title"] = "Stock Management";
+}
+
+<div class="glass-panel mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-7">
+            <label class="form-label">Search products</label>
+            <input class="form-control" name="search" value="@Model.Search" placeholder="Name, flavour, or type" />
+        </div>
+        <div class="col-md-2">
+            <div class="form-check mt-4 pt-2">
+                <input class="form-check-input" type="checkbox" id="lowOnly" name="lowOnly" value="true" checked="@(Model.LowOnly ? "checked" : null)" />
+                <label class="form-check-label" for="lowOnly">Low stock only</label>
+            </div>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-gold w-100" type="submit">Apply</button>
+            <a asp-action="Stock" class="btn btn-outline-cream w-100">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="glass-panel admin-table-wrap table-responsive">
+    <table class="table admin-table align-middle">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Flavour | Type</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Threshold</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Items.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted">No products found.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model.Items)
+                {
+                    var isLow = item.IsInStock && item.StockQuantity <= item.LowStockThreshold;
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@item.Flavour | @item.Type</td>
+                        <td>Rs. @item.Price.ToString("0.00")</td>
+                        <td>@item.StockQuantity</td>
+                        <td>@item.LowStockThreshold</td>
+                        <td>
+                            @if (item.IsInStock)
+                            {
+                                <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">In Stock</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle">Out of Stock</span>
+                            }
+                            @if (isLow)
+                            {
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Low</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column gap-2 align-items-end">
+                                <form asp-action="SaveStock" method="post" class="d-flex gap-2 flex-wrap justify-content-end">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="cakeId" value="@item.CakeId" />
+                                    <input type="number" min="0" name="stockQuantity" class="form-control form-control-sm" style="width: 96px;" value="@item.StockQuantity" />
+                                    <input type="number" min="0" name="lowStockThreshold" class="form-control form-control-sm" style="width: 96px;" value="@item.LowStockThreshold" />
+                                    <button class="btn btn-sm btn-gold" type="submit">Save</button>
+                                </form>
+                                <div class="d-flex gap-2">
+                                    <form asp-action="AdjustStock" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="cakeId" value="@item.CakeId" />
+                                        <input type="hidden" name="delta" value="1" />
+                                        <button class="btn btn-sm btn-outline-cream" type="submit">+1</button>
+                                    </form>
+                                    <form asp-action="AdjustStock" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="cakeId" value="@item.CakeId" />
+                                        <input type="hidden" name="delta" value="-1" />
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">-1</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    @if (Model.TotalPages > 1)
+    {
+        <ul class="pagination pagination-choco admin-pagination justify-content-end">
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Stock"
+                       asp-route-page="@p"
+                       asp-route-search="@Model.Search"
+                       asp-route-lowOnly="@Model.LowOnly">@p</a>
+                </li>
+            }
+        </ul>
+    }
+</div>

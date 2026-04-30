@@ -1,0 +1,62 @@
+@{
+    ViewData["Title"] = "Contact Us";
+}
+
+<section class="inner-hero fade-in-up mb-4">
+    <h1>Contact Us</h1>
+    <p>We are always happy to help with orders, custom cake ideas, feedback, and celebration planning.</p>
+</section>
+
+@if (TempData["Success"] is not null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-6">
+        <div class="glass-panel fade-in-up h-100">
+            <h4>Send Us a Message</h4>
+            <p class="contact-muted mb-3">Planning a birthday, wedding, office party, or surprise? Share your details and our team will get back to you quickly.</p>
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="mb-3">
+                    <label class="form-label">Name</label>
+                    <input class="form-control" name="name" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" name="email" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Message</label>
+                    <textarea class="form-control" name="message" rows="5" required></textarea>
+                </div>
+                <button class="btn btn-gold" type="submit">Send Message</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="glass-panel h-100 fade-in-up">
+            <h4>Visit SweetSlice</h4>
+            <p><strong>Address:</strong> 14 Cocoa Street, Connaught Place, New Delhi, India</p>
+            <p><strong>Phone:</strong> <a href="tel:+919876543210" class="contact-inline-link">+91 98765 43210</a></p>
+            <p><strong>Email:</strong> <a href="mailto:hello@sweetslice.com" class="contact-inline-link">hello@sweetslice.com</a></p>
+            <h5 class="mt-4">Business Hours</h5>
+            <ul class="list-unstyled mb-3">
+                <li>Monday - Friday: 9:00 AM - 8:00 PM</li>
+                <li>Saturday: 10:00 AM - 9:00 PM</li>
+                <li>Sunday: 10:00 AM - 6:00 PM</li>
+            </ul>
+            <h5>Follow Us</h5>
+            <div class="d-flex gap-2 mb-3 flex-wrap">
+                <a class="btn btn-outline-cream btn-sm" href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">Instagram</a>
+                <a class="btn btn-outline-cream btn-sm" href="https://www.facebook.com" target="_blank" rel="noopener noreferrer">Facebook</a>
+                <a class="btn btn-outline-cream btn-sm" href="https://x.com" target="_blank" rel="noopener noreferrer">X</a>
+                <a class="btn btn-outline-cream btn-sm" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">YouTube</a>
+            </div>
+            <div class="map-wrapper mt-3">
+                <iframe title="SweetSlice location" src="https://maps.google.com/maps?q=connaught%20place%20new%20delhi&t=&z=13&ie=UTF8&iwloc=&output=embed" loading="lazy"></iframe>
+            </div>
+        </div>
+    </div>
+</div>

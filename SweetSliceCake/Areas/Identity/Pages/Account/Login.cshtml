@@ -1,0 +1,121 @@
+@page
+@model SweetSliceCake.Areas.Identity.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="auth-particles" aria-hidden="true">
+    <span>🍰</span><span>🎂</span><span>🧁</span><span>🍫</span>
+    <span>✨</span><span>🍰</span><span>🎂</span><span>🧁</span>
+</div>
+
+<div class="auth-wrap-v2 fade-in-up">
+    <div class="auth-showcase-v2">
+        <div class="auth-showcase-img"
+             style="background-image:url('https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=80')">
+        </div>
+        <div class="auth-showcase-content">
+            <div class="auth-brand-logo">🎂</div>
+            <h2 class="auth-showcase-title">Welcome Back</h2>
+            <p class="auth-showcase-sub">Sign in to track orders, save favorite cakes, and access exclusive dessert offers.</p>
+            <div class="auth-features">
+                <div class="auth-feature-item"><span class="af-icon">🛒</span><span>Fast checkout in 3 clicks</span></div>
+                <div class="auth-feature-item"><span class="af-icon">❤</span><span>Wishlist and profile sync</span></div>
+                <div class="auth-feature-item"><span class="af-icon">🎁</span><span>Member-only seasonal deals</span></div>
+            </div>
+            <div class="auth-preview-images">
+                <img src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?auto=format&fit=crop&w=120&h=120&q=80" alt="Cake preview 1" class="auth-preview-img" />
+                <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=120&h=120&q=80" alt="Cake preview 2" class="auth-preview-img" />
+                <img src="https://images.unsplash.com/photo-1571115177098-24ec42ed204d?auto=format&fit=crop&w=120&h=120&q=80" alt="Cake preview 3" class="auth-preview-img" />
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-form-v2">
+        <div class="auth-form-inner">
+            <div class="auth-form-header">
+                <div class="auth-avatar-ring">🍰</div>
+                <h1 class="auth-form-title">Sign In</h1>
+                <p class="auth-form-sub">Freshly baked happiness, one sign-in away.</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="auth-alert">@Model.ErrorMessage</div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+            {
+                <div class="alert alert-success">@Model.SuccessMessage</div>
+            }
+
+            <form id="account" method="post" class="auth-form-body">
+                <div asp-validation-summary="ModelOnly" class="auth-alert" role="alert"></div>
+                <input asp-for="Input.ReturnUrl" type="hidden" />
+
+                <div class="auth-field">
+                    <label asp-for="Input.Email" class="auth-label"><span class="auth-label-icon">✉</span>Email Address</label>
+                    <div class="auth-input-wrap">
+                        <input asp-for="Input.Email" class="auth-input" placeholder="you@example.com" autocomplete="username" aria-required="true" />
+                        <span class="auth-input-glow"></span>
+                    </div>
+                    <span asp-validation-for="Input.Email" class="auth-validation"></span>
+                </div>
+
+                <div class="auth-field">
+                    <label asp-for="Input.Password" class="auth-label"><span class="auth-label-icon">🔒</span>Password</label>
+                    <div class="auth-input-wrap">
+                        <input asp-for="Input.Password" id="loginPassword" class="auth-input" placeholder="Enter your password" autocomplete="current-password" aria-required="true" />
+                        <button type="button" class="auth-pw-toggle" onclick="togglePw('loginPassword', this)" aria-label="Toggle password">👁</button>
+                        <span class="auth-input-glow"></span>
+                    </div>
+                    <span asp-validation-for="Input.Password" class="auth-validation"></span>
+                </div>
+
+                <div class="auth-row-split">
+                    <label class="auth-check">
+                        <input class="auth-check-input" asp-for="Input.RememberMe" />
+                        <span class="auth-check-mark"></span>
+                        <span>Remember me</span>
+                    </label>
+                    <a asp-page="./ForgotPassword" class="auth-link-gold">Forgot password?</a>
+                </div>
+
+                <button id="login-submit" type="submit" class="btn-auth-primary">
+                    <span>Sign In</span>
+                    <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                </button>
+            </form>
+
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <div class="auth-divider-text"><span>or continue with</span></div>
+                <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="d-grid gap-2">
+                    @foreach (var provider in Model.ExternalLogins!)
+                    {
+                        <button type="submit" class="btn-auth-social" name="provider" value="@provider.Name">Continue with @provider.DisplayName</button>
+                    }
+                </form>
+            }
+
+            <p class="auth-switch-link">New to SweetSliceCake? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="auth-link-gold fw-bold">Create account -></a></p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function togglePw(id, btn) {
+            var input = document.getElementById(id);
+            if (!input) return;
+            if (input.type === "password") {
+                input.type = "text";
+                btn.textContent = "🙈";
+            } else {
+                input.type = "password";
+                btn.textContent = "👁";
+            }
+        }
+    </script>
+}
