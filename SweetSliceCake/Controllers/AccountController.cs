@@ -70,9 +70,18 @@ public class AccountController : Controller
         }
 
         _logger.LogInformation("New user registered: {Email}", model.Email);
-        await SendRegistrationConfirmationEmailAsync(user);
-
-        TempData["SuccessMessage"] = "Registration successful. Please check your inbox and confirm your email before logging in.";
+        
+        try
+        {
+            await SendRegistrationConfirmationEmailAsync(user);
+            TempData["SuccessMessage"] = "Registration successful! Please check your inbox and confirm your email before logging in.";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to send registration email to {Email}", user.Email);
+            TempData["WarningMessage"] = "Registration successful! However, we couldn't send the confirmation email. Please check your email settings or contact support.";
+        }
+        
         return RedirectToAction(nameof(Login), new { returnUrl = model.ReturnUrl });
     }
 
@@ -162,12 +171,59 @@ public class AccountController : Controller
             Request.Scheme);
 
         var siteUrl = GetSiteUrl();
-        var emailBody = $@"<p>Hello {HtmlEncoder.Default.Encode(user.FullName)},</p>
-<p>Thank you for registering with SweetSlice Cake.</p>
-<p>Please confirm your email address by <a href='{HtmlEncoder.Default.Encode(callbackUrl ?? string.Empty)}'>clicking here</a>.</p>
-<p>After confirmation you can access the site at <a href='{HtmlEncoder.Default.Encode(siteUrl)}'>{HtmlEncoder.Default.Encode(siteUrl)}</a>.</p>";
+        var emailBody = $@"<html>
+<head>
+    <style>
+        body {{ font-family: Arial, sans-serif; line-height: 1.6; color: #333; }}
+        .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
+        .header {{ background-color: #d32f2f; color: white; padding: 20px; text-align: center; border-radius: 5px 5px 0 0; }}
+        .content {{ background-color: #f9f9f9; padding: 20px; border: 1px solid #ddd; border-radius: 0 0 5px 5px; }}
+        .login-info {{ background-color: #fff3cd; padding: 15px; border-left: 4px solid #ffc107; margin: 20px 0; border-radius: 3px; }}
+        .login-info strong {{ color: #856404; }}
+        .button {{ display: inline-block; padding: 12px 24px; background-color: #d32f2f; color: white; text-decoration: none; border-radius: 5px; margin: 20px 0; }}
+        .footer {{ text-align: center; margin-top: 20px; font-size: 12px; color: #999; }}
+    </style>
+</head>
+<body>
+    <div class='container'>
+        <div class='header'>
+            <h1>Welcome to SweetSlice Cake! 🎂</h1>
+        </div>
+        <div class='content'>
+            <p>Hello <strong>{HtmlEncoder.Default.Encode(user.FullName)}</strong>,</p>
+            
+            <p>Thank you for registering with <strong>SweetSlice Cake</strong>! We're excited to have you on board.</p>
+            
+            <div class='login-info'>
+                <h3>Your Login Credentials:</h3>
+                <p><strong>Email:</strong> {HtmlEncoder.Default.Encode(user.Email)}</p>
+                <p><strong>Password:</strong> The password you created during registration</p>
+                <p><em>Please keep your login credentials secure and do not share them with anyone.</em></p>
+            </div>
+            
+            <p>To complete your registration, please confirm your email address by clicking the button below:</p>
+            
+            <div style='text-align: center;'>
+                <a href='{HtmlEncoder.Default.Encode(callbackUrl ?? string.Empty)}' class='button'>Confirm Email Address</a>
+            </div>
+            
+            <p>Or copy and paste this link in your browser:<br/>
+            <small>{HtmlEncoder.Default.Encode(callbackUrl ?? string.Empty)}</small></p>
+            
+            <p>After confirmation, you can access the SweetSlice Cake website at:<br/>
+            <a href='{HtmlEncoder.Default.Encode(siteUrl)}'>{HtmlEncoder.Default.Encode(siteUrl)}</a></p>
+            
+            <p>If you did not create this account, please ignore this email.</p>
+            
+            <div class='footer'>
+                <p>© 2026 SweetSlice Cake. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>";
 
-        await _emailSender.SendEmailAsync(user.Email!, "Confirm your SweetSlice Cake account", emailBody);
+        await _emailSender.SendEmailAsync(user.Email!, "Welcome to SweetSlice Cake - Confirm Your Account", emailBody);
     }
 
     private async Task SendFirstLoginNotificationAsync(ApplicationUser user)

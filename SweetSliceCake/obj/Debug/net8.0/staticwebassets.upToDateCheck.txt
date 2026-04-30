@@ -1,3 +1,4 @@
+wwwroot\css\site.css
 wwwroot\favicon.ico
 wwwroot\js\site.js
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
@@ -60,5 +61,5 @@ wwwroot\lib\jquery\LICENSE.txt
 wwwroot\uploads\profiles\d2f569f7-7c96-49a5-a234-8b6be401cb90-WIN_20250812_21_25_29_Pro.jpg
 wwwroot\uploads\profiles\e927008c-ad7c-431e-869c-2ca9ef621ead-image1.png
 wwwroot\uploads\profiles\fcf15913-c622-4e88-9685-05dc0895c276-image1.png
+wwwroot\uploads\profiles\fe1d1c8a-e0a1-407f-af1f-2ef0a2a6a949-image1.png
 wwwroot\uploads\profiles\feb407a0-9a5a-4b4f-822e-984b50f1e78a-image1.png
-wwwroot\css\site.css

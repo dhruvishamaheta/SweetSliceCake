@@ -97,11 +97,24 @@ public class RegisterModel : PageModel
         {
             _logger.LogInformation("User created a new account with password.");
 
-            if (_userManager.Options.SignIn.RequireConfirmedAccount)
+            try
             {
-                await SendConfirmationEmailAsync(user, returnUrl);
+                await SendWelcomeEmailAsync(user);
+
+                if (_userManager.Options.SignIn.RequireConfirmedAccount)
+                {
+                    await SendConfirmationEmailAsync(user, returnUrl);
+                    await SendAdminNotificationAsync(user);
+                    return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl });
+                }
+
                 await SendAdminNotificationAsync(user);
-                return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl });
+                TempData["SuccessMessage"] = "Registration successful. A welcome email has been sent to your inbox.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send registration email to {Email}", user.Email);
+                TempData["WarningMessage"] = "Registration successful, but the email could not be sent. Please check SMTP settings.";
             }
 
             await _signInManager.SignInAsync(user, isPersistent: false);
@@ -132,6 +145,51 @@ public class RegisterModel : PageModel
 <p>After confirmation, return to the site: <a href='{HtmlEncoder.Default.Encode(GetSiteUrl())}'>{HtmlEncoder.Default.Encode(GetSiteUrl())}</a></p>";
 
         await _emailSender.SendEmailAsync(user.Email!, "Confirm your SweetSlice Cake account", emailBody);
+    }
+
+    private async Task SendWelcomeEmailAsync(ApplicationUser user)
+    {
+        var siteUrl = GetSiteUrl();
+        var loginUrl = Url.Page(
+            "/Account/Login",
+            pageHandler: null,
+            values: new { area = "Identity", returnUrl = Url.Content("~/") },
+            protocol: Request.Scheme) ?? siteUrl;
+
+        var emailBody = $@"<html>
+<head>
+    <style>
+        body {{ font-family: Arial, sans-serif; line-height: 1.6; color: #333; }}
+        .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
+        .header {{ background-color: #d32f2f; color: white; padding: 20px; text-align: center; border-radius: 6px 6px 0 0; }}
+        .content {{ background-color: #fff; padding: 24px; border: 1px solid #ddd; border-top: 0; border-radius: 0 0 6px 6px; }}
+        .box {{ background: #fff7e6; border-left: 4px solid #ffb300; padding: 14px 16px; margin: 18px 0; }}
+        .button {{ display: inline-block; padding: 12px 22px; background-color: #d32f2f; color: #fff !important; text-decoration: none; border-radius: 5px; }}
+        .small {{ color: #666; font-size: 12px; }}
+    </style>
+</head>
+<body>
+    <div class='container'>
+        <div class='header'>
+            <h1>Welcome to SweetSlice Cake</h1>
+        </div>
+        <div class='content'>
+            <p>Hello <strong>{HtmlEncoder.Default.Encode(user.FullName ?? string.Empty)}</strong>,</p>
+            <p>Your account has been created successfully.</p>
+            <div class='box'>
+                <p><strong>Login Email:</strong> {HtmlEncoder.Default.Encode(user.Email ?? string.Empty)}</p>
+                <p><strong>Password:</strong> Use the password you created during registration</p>
+            </div>
+            <p>You can log in using the button below:</p>
+            <p><a class='button' href='{HtmlEncoder.Default.Encode(loginUrl)}'>Go to Login</a></p>
+            <p class='small'>If you did not create this account, you can ignore this email.</p>
+            <p class='small'>Website: <a href='{HtmlEncoder.Default.Encode(siteUrl)}'>{HtmlEncoder.Default.Encode(siteUrl)}</a></p>
+        </div>
+    </div>
+</body>
+</html>";
+
+        await _emailSender.SendEmailAsync(user.Email!, "Welcome to SweetSlice Cake", emailBody);
     }
 
     private async Task SendAdminNotificationAsync(ApplicationUser user)

@@ -255,6 +255,32 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "SweetSliceCake.Controllers.Api.EmailTestController",
+    "Method": "CheckConfiguration",
+    "RelativePath": "api/EmailTest/config",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "SweetSliceCake.Controllers.Api.EmailTestController",
+    "Method": "SendTestEmail",
+    "RelativePath": "api/EmailTest/send",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "SweetSliceCake.Controllers.Api.SendEmailRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "SweetSliceCake.Controllers.Api.OffersController",
     "Method": "GetOffers",
     "RelativePath": "api/Offers",
