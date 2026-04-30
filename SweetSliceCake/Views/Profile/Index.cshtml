@@ -4,6 +4,7 @@
     var deliveredOrders = Model.Orders.Count(o => o.Status == "Delivered");
     var totalSpent = Model.Orders.Sum(o => o.Total);
     var initial = string.IsNullOrWhiteSpace(Model.FullName) ? "U" : Model.FullName.Trim().Substring(0, 1).ToUpperInvariant();
+    var hasProfileImage = !string.IsNullOrWhiteSpace(Model.ProfileImageUrl);
 }
 
 @if (TempData["ProfileMessage"] is not null)
@@ -31,7 +32,16 @@
         <div class="profile-modern-card">
             <div class="profile-modern-header">
                 <div class="profile-modern-ident">
-                    <div class="profile-modern-avatar">@initial</div>
+                    <div class="profile-modern-avatar">
+                        @if (hasProfileImage)
+                        {
+                            <img src="@Model.ProfileImageUrl" alt="@Model.FullName profile picture" />
+                        }
+                        else
+                        {
+                            <span>@initial</span>
+                        }
+                    </div>
                     <div>
                         <h3>@Model.FullName</h3>
                         <p>@Model.EmailAddress</p>
@@ -303,10 +313,6 @@
                         <div class="col-md-6">
                             <label class="form-label">Profile Picture Upload</label>
                             <input type="file" name="profileImage" class="form-control" accept="image/*" />
-                        </div>
-                        <div class="col-md-12">
-                            <label asp-for="SavedAddressesText" class="form-label"></label>
-                            <textarea asp-for="SavedAddressesText" class="form-control" rows="3" placeholder="Add one address per line"></textarea>
                         </div>
                     </div>
 

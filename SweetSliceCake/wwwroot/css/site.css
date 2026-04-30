@@ -132,6 +132,10 @@ a {
   transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
 }
 
+.nav-profile-link {
+  overflow: hidden;
+}
+
 .theme-floating-wrap {
   position: fixed;
   right: 1rem;
@@ -243,7 +247,9 @@ a {
 .nav-profile-image {
   width: 100%;
   height: 100%;
+  border-radius: 50%;
   object-fit: cover;
+  display: block;
 }
 
 .nav-login-btn {
@@ -4911,10 +4917,18 @@ body.theme-light .sv-about-kicker {
   border-radius: 999px;
   display: grid;
   place-items: center;
+  overflow: hidden;
   font-size: 1.75rem;
   font-weight: 700;
   color: #fff7ea;
   background: linear-gradient(180deg, #b78a4b, #8f6331);
+}
+
+.profile-modern-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .profile-modern-ident h3 {

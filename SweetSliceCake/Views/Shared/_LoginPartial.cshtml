@@ -9,6 +9,7 @@
 @{
     var navWishlistCount = 0;
     var navCartCount = 0;
+    var navProfileImageUrl = string.Empty;
     if (SignInManager.IsSignedIn(User))
     {
         var navUserId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
@@ -16,6 +17,11 @@
         {
             navWishlistCount = await DbContext.WishlistItems.CountAsync(w => w.UserId == navUserId);
             navCartCount = await DbContext.CartItems.Where(c => c.UserId == navUserId).SumAsync(c => c.Quantity);
+            navProfileImageUrl = await DbContext.Users
+                .AsNoTracking()
+                .Where(u => u.Id == navUserId)
+                .Select(u => u.ProfileImageUrl)
+                .FirstOrDefaultAsync() ?? string.Empty;
         }
     }
 }
@@ -49,11 +55,18 @@
         }
         else
         {
-            <a class="nav-icon-link" asp-controller="Profile" asp-action="Index" title="Profile" aria-label="Profile">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="8" r="3.4" />
-                    <path d="M5.2 19c.8-3.2 3.4-5 6.8-5s6 1.8 6.8 5" />
-                </svg>
+            <a class="nav-icon-link nav-profile-link" asp-controller="Profile" asp-action="Index" title="Profile" aria-label="Profile">
+                @if (!string.IsNullOrWhiteSpace(navProfileImageUrl))
+                {
+                    <img src="@navProfileImageUrl" class="nav-profile-image" alt="Profile" />
+                }
+                else
+                {
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="8" r="3.4" />
+                        <path d="M5.2 19c.8-3.2 3.4-5 6.8-5s6 1.8 6.8 5" />
+                    </svg>
+                }
             </a>
         }
     </li>

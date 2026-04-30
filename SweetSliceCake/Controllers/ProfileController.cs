@@ -93,7 +93,11 @@ public class ProfileController : Controller
         user.NotificationPreferences = string.IsNullOrWhiteSpace(vm.NotificationPreferences)
             ? "All"
             : vm.NotificationPreferences;
-        user.SavedAddressesJson = JsonSerializer.Serialize(ParseSavedAddresses(vm.SavedAddressesText));
+
+        if (Request.HasFormContentType && Request.Form.ContainsKey(nameof(ProfileViewModel.SavedAddressesText)))
+        {
+            user.SavedAddressesJson = JsonSerializer.Serialize(ParseSavedAddresses(vm.SavedAddressesText));
+        }
 
         if (!string.IsNullOrWhiteSpace(vm.ProfileImageUrl))
         {

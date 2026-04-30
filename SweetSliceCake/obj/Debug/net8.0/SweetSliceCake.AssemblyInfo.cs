@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SweetSliceCake")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cba42e1327e7c155e56658aa6923e80596cf046f")]
 [assembly: System.Reflection.AssemblyProductAttribute("SweetSliceCake")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SweetSliceCake")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
